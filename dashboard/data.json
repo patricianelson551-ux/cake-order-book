@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-11T18:58:54.258153+00:00",
+  "updated_at": "2026-12-11T19:16:25.153856+00:00",
   "currency": "$",
   "product": {
     "name": "Cake Order Book - full version",
     "price": "$9",
-    "published": false,
+    "published": true,
     "url": "https://chipeur4.gumroad.com/l/cake-order-book"
   },
   "totals": {
