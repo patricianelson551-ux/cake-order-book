@@ -184,7 +184,7 @@
       return '<div class="card"><h2>You have used the ' + FREE_LIMIT + ' free orders</h2><p class="sub">The full version keeps unlimited orders and adds the printable quote sheet.</p></div>' + upsellBlock();
     }
     var opts = state.ingredients.map(function (i) {
-      return '<option value="' + i.id + '">' + esc(i.name) + (num(i.packPrice) && num(i.packSize) ? ' (' + money(costPerUnit(i)) + ' per ' + esc(i.unit || 'unit') + ')' : ' (set a price)') + '</option>';
+      return '<option value="' + i.id + '">' + esc(i.name) + (num(i.packPrice) && num(i.packSize) ? ' \u2014 ' + money(i.packPrice) + ' / ' + i.packSize + ' ' + esc(i.unit || '') : ' (set a price)') + '</option>';
     }).join('');
     var lines = (o.lines || []).map(function (l, idx) {
       var i = ingredient(l.ingredientId);
@@ -262,7 +262,7 @@
     lines.push('');
     lines.push('Price: ' + money(c.price));
     lines.push('Deposit to confirm: ' + money(c.deposit));
-    lines.push('Balance on collection: ' + money(Math.max(0, c.balance)));
+    lines.push('Balance on collection: ' + money(Math.max(0, c.price - c.deposit)));
     if (o.notes) { lines.push(''); lines.push('Notes: ' + o.notes); }
     lines.push('');
     lines.push('Thank you,');
@@ -309,7 +309,7 @@
       '<div class="total"><span class="lbl">Cake</span><span>' + esc(o.cake) + '</span></div>' +
       '<div class="total big"><span>Price</span><span>' + money(c.price) + '</span></div>' +
       '<div class="total"><span class="lbl">Deposit to confirm</span><span>' + money(c.deposit) + '</span></div>' +
-      '<div class="total"><span class="lbl">Balance on collection</span><span>' + money(Math.max(0, c.balance)) + '</span></div>' +
+      '<div class="total"><span class="lbl">Balance on collection</span><span>' + money(Math.max(0, c.price - c.deposit)) + '</span></div>' +
       (o.notes ? '<hr><p class="small">' + esc(o.notes) + '</p>' : '') +
       '</div>' +
       '<div class="row no-print"><button class="btn primary" id="do-print">Print</button><a class="btn ghost" href="#/order/' + o.id + '">Back</a></div>';
@@ -432,6 +432,8 @@
       var c = calc(collect());
       var box = document.getElementById('live-totals');
       if (box) box.innerHTML = totalsHtml(c);
+      var po = form.elements['priceOverride'];
+      if (po) po.placeholder = 'Suggested: ' + money(c.price);
     }
     form.addEventListener('input', refresh);
     form.addEventListener('change', refresh);

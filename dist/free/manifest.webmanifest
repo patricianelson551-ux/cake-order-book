@@ -1,9 +1,0 @@
-{
-  "name": "Cake Order Book",
-  "short_name": "Order Book",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#fdf8f3",
-  "theme_color": "#b4562a",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-}
