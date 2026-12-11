@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cake Order Book: price a cake, send the quote, track the deposit</title>
+<meta name="description" content="A free order book for home bakers. Work out what to charge for a cake from your real ingredient costs and your time, send the quote, and keep the deposit and balance in one place.">
+<link rel="canonical" href="https://patricianelson551-ux.github.io/cake-order-book/">
+<meta property="og:title" content="Cake Order Book for home bakers">
+<meta property="og:description" content="Price the cake, send the quote, track the deposit. Free, runs in your browser, your data stays on your device.">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cake Order Book","applicationCategory":"BusinessApplication","operatingSystem":"Any browser","description":"Price a cake from real ingredient costs and your time, send a quote, and track deposits and balances.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/orders"><span class="brand-mark">🍰</span><span class="brand-name">Cake Order Book</span></a>
+    <div class="top-actions"><a class="btn small ghost" href="#/help">How it works</a></div>
+  </div>
+  <nav class="tabs">
+    <a class="tab on" href="#/orders">Orders</a>
+    <a class="tab" href="#/ingredients">Ingredients</a>
+    <a class="tab" href="#/settings">Settings</a>
+    <a class="tab" href="#/help">Help</a>
+  </nav>
+</header>
+<main class="wrap" id="app"></main>
+<footer class="foot">
+  <p>Made for home bakers. Everything is saved in this browser on this device, nothing is uploaded. <a href="https://cake-price-tools.pages.dev">Free cake price calculator</a></p>
+</footer>
+<script>window.COB_PRO=true;</script>
+<script src="app.js"></script>
+</body>
+</html>
