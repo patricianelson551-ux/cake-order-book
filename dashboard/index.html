@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Income dashboard: Cake Order Book</title>
+<style>
+:root{--bg:#fdf8f3;--card:#fff;--ink:#2b1d16;--muted:#7c6a5f;--line:#eaddd2;--accent:#b4562a;--green:#3f6b4f;--green-soft:#e6f0e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:Georgia,serif;font-size:26px;margin:0 0 4px}
+h2{font-family:Georgia,serif;font-size:18px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 2px rgba(43,29,22,.05)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.stats{grid-template-columns:1fr}}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.v{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.n{font-size:12px;color:var(--muted);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.r,th.r{text-align:right}
+.badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px;border-radius:999px}
+.badge.draft{background:#fdf0dc;color:#a8691a}
+.badge.live{background:var(--green-soft);color:var(--green)}
+a{color:var(--accent)}
+ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Income dashboard</h1>
+  <p class="sub" id="updated">Loading…</p>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><div class="k">Orders</div><div class="v" id="orders">–</div><div class="n">paid sales on Gumroad</div></div>
+      <div class="stat"><div class="k">Money in</div><div class="v" id="revenue">–</div><div class="n">gross sales, before Gumroad's fee</div></div>
+      <div class="stat"><div class="k">Product</div><div class="v" id="state">–</div><div class="n" id="prodname"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Last 14 days</h2>
+    <table><thead><tr><th>Day</th><th class="r">Orders</th><th class="r">Money in</th></tr></thead><tbody id="days"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>What this cannot measure</h2>
+    <p class="sub">Shown as "not measured" rather than guessed:</p>
+    <ul id="gaps"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Where the numbers come from</h2>
+    <p class="sub">Gumroad's own API, pulled when this page was last rebuilt. Nothing here is an estimate.</p>
+    <p class="sub" style="margin-top:10px"><a id="applink" href="https://patricianelson551-ux.github.io/cake-order-book/">The app</a> · <a id="prodlink" href="https://chipeur4.gumroad.com/l/cake-order-book">The product</a></p>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+fetch('./data.json', {cache:'no-store'}).then(r=>r.json()).then(d=>{
+  document.getElementById('updated').textContent = 'Updated ' + new Date(d.updated_at).toLocaleString();
+  document.getElementById('orders').textContent = d.totals.orders;
+  document.getElementById('revenue').textContent = d.currency + (d.totals.revenue).toFixed(2);
+  const st = document.getElementById('state');
+  st.textContent = d.product.published ? 'Live' : 'Draft';
+  const b = document.createElement('span'); b.className = 'badge ' + (d.product.published?'live':'draft'); b.textContent = d.product.published?'live':'draft';
+  st.textContent=''; st.appendChild(b);
+  document.getElementById('prodname').textContent = d.product.name + ' · ' + d.product.price;
+  const tb = document.getElementById('days');
+  tb.innerHTML = d.days.map(x=>'<tr><td>'+x.date+'</td><td class="r">'+x.orders+'</td><td class="r">'+d.currency+x.revenue.toFixed(2)+'</td></tr>').join('') || '<tr><td colspan="3" style="color:#7c6a5f">No days recorded yet</td></tr>';
+  document.getElementById('gaps').innerHTML = d.not_measured.map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('foot').textContent = d.note || '';
+}).catch(e=>{document.getElementById('updated').textContent='Could not load data.json';});
+</script>
+</body>
+</html>
