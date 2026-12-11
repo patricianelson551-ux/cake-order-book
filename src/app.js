@@ -118,8 +118,8 @@
   function upsellBlock() {
     return '' +
       '<div class="card upsell">' +
-      '<h3>Free version: ' + FREE_LIMIT + ' orders</h3>' +
-      '<p class="small muted" style="margin:0 0 12px">The free version keeps ' + FREE_LIMIT + ' orders at a time. The full version keeps unlimited orders, adds the printable quote sheet and a year of order history, and costs less than one cake.</p>' +
+      '<h3>Free version keeps ' + FREE_LIMIT + ' orders</h3>' +
+      '<p class="small muted" style="margin:0 0 12px">Unlimited orders, the printable quote sheet and the full year of history are in the full version. One payment, no subscription.</p>' +
       '<a class="btn primary" href="https://chipeur4.gumroad.com/l/cake-order-book" target="_blank" rel="noopener">Get the full version</a>' +
       '</div>';
   }
@@ -164,18 +164,22 @@
         '</a></li>';
     });
     html += '</ul></div>';
-    if (!PRO) html += upsellBlock();
+    if (!PRO && state.orders.length >= 3) html += upsellBlock();
     return html;
   }
 
   function canAdd() { return PRO || state.orders.length < FREE_LIMIT; }
 
-  function viewOrderForm(id) {
-    var o = id ? findOrder(id) : null;
-    var isNew = !o;
-    if (isNew) {
-      o = { id: uid(), customer: '', cake: '', dueDate: '', status: 'quoted', hours: 4, packaging: 0, delivery: 0, servings: 0, paid: 0, priceOverride: '', notes: '', lines: [], createdAt: new Date().toISOString() };
-    }
+  var formDraft = null;
+  var lastHash = null;
+
+  function blankOrder() {
+    return { id: uid(), customer: '', cake: '', dueDate: '', status: 'quoted', hours: 4, packaging: 0, delivery: 0, servings: 0, paid: 0, priceOverride: '', notes: '', lines: [], createdAt: new Date().toISOString() };
+  }
+
+  function viewOrderForm(o) {
+    o = o || blankOrder();
+    var isNew = !findOrder(o.id);
     if (isNew && !canAdd()) {
       return '<div class="card"><h2>You have used the ' + FREE_LIMIT + ' free orders</h2><p class="sub">The full version keeps unlimited orders and adds the printable quote sheet.</p></div>' + upsellBlock();
     }
@@ -376,8 +380,14 @@
     var html = '', after = null;
 
     if (v === 'orders') html = viewOrders();
-    else if (v === 'order' && parts[1] === 'new') { html = viewOrderForm(null); after = bindForm; }
-    else if (v === 'order' && parts[2] === 'edit') { html = viewOrderForm(parts[1]); after = bindForm; }
+    else if (v === 'order' && parts[1] === 'new') {
+      if (lastHash !== h) formDraft = blankOrder();
+      html = viewOrderForm(formDraft); after = bindForm;
+    }
+    else if (v === 'order' && parts[2] === 'edit') {
+      if (lastHash !== h) { var src = findOrder(parts[1]); formDraft = src ? JSON.parse(JSON.stringify(src)) : blankOrder(); }
+      html = viewOrderForm(formDraft); after = bindForm;
+    }
     else if (v === 'order') { html = viewOrder(parts[1]); after = bindOrder; }
     else if (v === 'print') { html = viewPrint(parts[1]); after = bindPrint; }
     else if (v === 'ingredients') { html = viewIngredients(); after = bindIngredients; }
@@ -389,6 +399,7 @@
     document.querySelectorAll('.tab').forEach(function (t) {
       t.classList.toggle('on', t.getAttribute('href') === '#/' + (v === 'order' || v === 'print' ? 'orders' : v));
     });
+    lastHash = h;
     if (after) after();
     window.scrollTo(0, 0);
   }
@@ -404,9 +415,7 @@
   function bindForm() {
     var form = document.getElementById('order-form');
     if (!form) return;
-    var id = form.getAttribute('data-id');
-    var existing = findOrder(id);
-    var draft = existing ? JSON.parse(JSON.stringify(existing)) : { id: id, lines: [], createdAt: new Date().toISOString() };
+    var draft = formDraft;
 
     function collect() {
       var d = formData(form);
@@ -431,12 +440,7 @@
       if (!state.ingredients.length) { location.hash = '#/ingredients'; return; }
       collect();
       draft.lines.push({ ingredientId: state.ingredients[0].id, qty: 0 });
-      app.innerHTML = viewOrderForm(draft.id); // re-render
-      // preserve typed values
-      var f2 = document.getElementById('order-form');
-      ['customer', 'cake', 'dueDate', 'status', 'servings', 'paid', 'hours', 'packaging', 'delivery', 'priceOverride', 'notes'].forEach(function (k) {
-        if (f2.elements[k]) f2.elements[k].value = draft[k] == null ? '' : draft[k];
-      });
+      app.innerHTML = viewOrderForm(draft);
       bindForm();
     });
 
@@ -446,11 +450,7 @@
         var row = b.closest('.line');
         var idx = Number(row.getAttribute('data-idx'));
         draft.lines.splice(idx, 1);
-        app.innerHTML = viewOrderForm(draft.id);
-        var f2 = document.getElementById('order-form');
-        ['customer', 'cake', 'dueDate', 'status', 'servings', 'paid', 'hours', 'packaging', 'delivery', 'priceOverride', 'notes'].forEach(function (k) {
-          if (f2.elements[k]) f2.elements[k].value = draft[k] == null ? '' : draft[k];
-        });
+        app.innerHTML = viewOrderForm(draft);
         bindForm();
       });
     });
@@ -463,6 +463,7 @@
       for (var i = 0; i < state.orders.length; i++) if (state.orders[i].id === o.id) idx = i;
       if (idx >= 0) state.orders[idx] = o; else state.orders.push(o);
       save();
+      formDraft = null;
       location.hash = '#/order/' + o.id;
     });
   }
